@@ -1,0 +1,75 @@
+# Emotion Care: Final Project & Viva Preparation Guide
+
+This guide provides a structured explanation of the **Emotion Care** project, designed for a presentation to an invigilator or specialized panel.
+
+---
+
+## 🚀 1. Project Overview & Objective
+
+**What is Emotion Care?**
+Emotion Care is an AI-driven facial expression recognition (FER) system designed for real-time patient monitoring and emotional analysis. It leverages deep learning to detect distress (sadness, anger, fear) and provides actionable intelligence through automated alert systems and detailed reports.
+
+**Core Objective:** To bridge the gap between patient care and emotional well-being by providing healthcare providers with a non-invasive tool to monitor patient distress levels 24/7.
+
+---
+
+## 🛠️ 2. Technical Architecture (The "Brains")
+
+The project is built on a dual-model architecture to ensure accuracy in both static images and dynamic video streams.
+
+1.  **Backbone (Static Analysis):** **ResNet50**
+    *   Pre-trained on the **AffectNet** dataset.
+    *   Functions: Feature extraction and static emotion classification (7 classes: Happiness, Sadness, Anger, Fear, Disgust, Surprise, Neutral).
+2.  **Temporal Smoothing (Dynamic Analysis):** **LSTM (Long Short-Term Memory)**
+    *   Trained on the **IEMOCAP** dataset.
+    *   Functions: Analyzes a window of 10 consecutive frames to understand emotion *over time*, filtered out "blink-and-miss" false positives.
+3.  **Face Tracking:** **MediaPipe FaceMesh**
+    *   Used for robust face detection and tracking, even in low light or varying angles.
+4.  **Inference Engine:** **PyTorch**
+    *   The backend runs local model inference using [.pt](file:///c:/Users/JissBoban/Desktop/farook%20final/FER_dinamic_LSTM_IEMOCAP.pt) weights, ensuring user privacy and low latency.
+
+---
+
+## 💡 3. Key Features — How it Works
+
+### A. Image & Video Analysis
+*   **Grad-CAM Heatmaps:** Uses Gradient-weighted Class Activation Mapping to highlight the *exact facial regions* (e.g., eyebrows, mouth) the AI focused on to reach its conclusion.
+*   **Statistical Plotting:** Generates time-series graphs of emotional probability throughout the video.
+
+### B. Live Patient Monitoring
+*   **Temporal Calibration:** Uses **EMA (Exponential Moving Average)** to smooth predictions, preventing "flickering" between emotions.
+*   **Distress Detection Algorithm:**
+    *   **Moderate Distress:** Triggered if 25% of the last 60 seconds show distress emotions.
+    *   **Critical Alert:** Triggered if 50%+ show distress.
+*   **Alert System:** Auditory alarms and visual modals designed for immediate caregiver intervention.
+
+---
+
+## 📂 4. Expected Viva Questions & Answers
+
+### Q1: Why did you use both ResNet50 and LSTM?
+*   **A:** Static images only give a snapshot. Emotions are temporal (they happen over time). ResNet50 provides deep feature extraction, while the LSTM ensures that the system understands the *flow* of emotion, making the monitoring much more reliable and less prone to noise.
+
+### Q2: How does the "Distress Alert" work?
+*   **A:** It’s not just based on one frame. We use a **Circular Buffer** of 60 seconds. We monitor the ratio of "Distress Emotions" (Sadness, Anger) to total frames. If the ratio crosses a threshold (e.g., 30 frames of distress), the system triggers a critical alert.
+
+### Q3: What is the purpose of the Heatmap?
+*   **A:** It provides **Explainability (XAI)**. It proves the model is looking at the patient's face and not a background object. It helps explain which specific muscle movements (Action Units) contributed to the result.
+
+### Q4: How is the data stored and reported?
+*   **A:** We use a JSON-based local database ([alerts.json](file:///c:/Users/JissBoban/Desktop/farook%20final/alerts.json)) for persistence. For clinical review, we use `openpyxl` to generate a formatted **Excel Report** that includes total alert counts, severity breakdowns, and timestamps.
+
+### Q5: What were the challenges in real-time execution?
+*   **A:** Handling lighting variations and "flickering" predictions. We solved this by implementing **CLAHE (Contrast Limited Adaptive Histogram Equalization)** for lighting normalization and a **Confidence-Gated Switching** logic in the frontend to avoid rapid label changes.
+
+### Q6: How do you handle privacy?
+*   **A:** All processing is done **locally** on the server. No video frames are sent to external cloud APIs like Google or Microsoft. Recordings are saved directly to the user's device.
+
+---
+
+## 🏆 5. Final Presentation Checklist
+*   [ ] Show the **Dark Mode** first (Premium feel).
+*   [ ] Toggle to **Light Mode** to show versatility.
+*   [ ] Run an **Image Example** (Sadness/Anger) to show the Heatmap.
+*   [ ] Open the **Live Monitor** and explain the "ECG" distress graph.
+*   [ ] **Download a Report** to show the professional management side.
